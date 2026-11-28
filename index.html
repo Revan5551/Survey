@@ -293,6 +293,25 @@
             body.glitch #main { animation: none; }
         }
 
+        /* ---------- relic find ---------- */
+        .find { margin-top: 26px; animation: appear 2.4s; }
+        .find svg {
+            width: 34px;
+            height: 102px;
+            fill: #1c0207;
+            stroke: #a3202f;
+            stroke-width: 1.4;
+            stroke-linejoin: round;
+            filter: drop-shadow(0 0 6px rgba(209, 0, 31, .55));
+        }
+        .find svg path + path { fill: none; }
+        .find .tag {
+            margin: 14px 0 0;
+            font-size: 11px;
+            letter-spacing: 3px;
+            color: #7d2a34;
+        }
+
         /* ---------- polish ---------- */
         body { min-height: 100dvh; }
         .container { animation: appear 1.8s; }
@@ -312,6 +331,8 @@
 </head>
 
 <body>
+
+<script src="relic.js"></script>
 
 <canvas id="noise"></canvas>
 <div id="yt" style="position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0.01;pointer-events:none;"></div>
@@ -637,6 +658,48 @@ function typeInto(el, text) {
     })();
 }
 
+// ---------- RELIC ----------
+
+// Which of the twenty fingers this page holds (F01 to F20).
+const FINGER_ID = "F20";
+
+const FINGER_SVG =
+    '<svg viewBox="0 0 30 90" aria-hidden="true">' +
+    '<path d="M14 3C19 2 23 6 23 12L24 30C25 34 23 36 24 42L25 62C25 68 23 72 24 78L21 85L17 80L14 87L10 80L6 84L6 70C7 64 5 60 6 54L6 38C7 33 5 30 6 24L7 12C7 6 10 3 14 3Z"/>' +
+    '<path d="M10 9C12 5 17 5 19 9L18 17C15 19 13 19 11 17Z M6 30q9 3 18 0M7 34q8 2 16 0M6 52q9 3 18 0M7 56q8 2 16 0M12 39l2 6-2 5M18 61l-2 6 2 5M11 66l1 5M5 71q10 4 20 0M5 75q10 4 20 0"/>' +
+    '</svg>';
+
+function collectFinger(result) {
+    let state = "invalid";
+    try { state = window.Relic ? Relic.collect(FINGER_ID) : "invalid"; } catch (e) {}
+
+    const msg = document.createElement("p");
+    msg.id = "message";
+    result.appendChild(msg);
+
+    if (state === "invalid") {
+        typeInto(msg, "Interesting...");
+    } else {
+        const fresh = state === "new";
+        typeInto(msg, fresh ? "Then it is yours." : "You already carry it.");
+
+        const find = document.createElement("div");
+        find.className = "find";
+        find.innerHTML = FINGER_SVG;
+
+        const tag = document.createElement("p");
+        tag.className = "tag";
+        tag.textContent = FINGER_ID + " // " + (fresh ? "RECOVERED" : "ALREADY HELD") +
+            "  (" + Relic.count() + " / 20)";
+        find.appendChild(tag);
+        result.appendChild(find);
+    }
+
+    const input = document.getElementById("answer");
+    input.focus();
+    input.select();
+}
+
 function submitAnswer() {
 
     let answer = document.getElementById("answer").value
@@ -656,6 +719,12 @@ function submitAnswer() {
     // GASTER
     if (answer.includes("gaster")) {
         gasterCrash();
+        return;
+    }
+
+    // THE WORLD  ->  a finger (shared 20:20 relic registry)
+    else if (/\bthe\s+world\b/.test(answer)) {
+        collectFinger(result);
         return;
     }
 
