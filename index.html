@@ -882,6 +882,12 @@ function submitAnswer() {
         image = "images/hyperion.jpg";
     }
 
+    // INDIRECT ROUTE HINT
+    // Broad navigation-related words point toward the rephrased /star route.
+    else if (/\b(missing|link|hint|clue|website|web\s+site|url|address|route|page|site|entry|rephrase|rephrasing|wording|find|where)\b/.test(answer)) {
+        message = "Maybe the link needs rephrasing";
+    }
+
     // UNKNOWN ANSWER
     else {
         message = "Interesting...";
